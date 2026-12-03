@@ -9,10 +9,32 @@ function nickMap_(tenants) {
   return m;
 }
 
+/**
+ * บิลล่าสุดต่อห้อง (ไม่นับใบที่ยกเลิก) -> roomId: {tenancyId, utility: {month, electric, electricUnits, water, waterUnits}}
+ * ค่าไฟ/ค่าน้ำอ่านจากรายการในบิล (ชื่อขึ้นต้น ค่าไฟ / ค่าน้ำ)
+ */
+function lastUtilityBills_(invoices) {
+  const out = {};
+  invoices.forEach(function (i) {
+    if (i.status === 'cancelled') return;
+    const cur = out[i.roomId];
+    if (cur && cur.utility.month >= i.month) return;
+    const u = { month: i.month, electric: 0, electricUnits: 0, water: 0, waterUnits: 0 };
+    (i.items || []).forEach(function (it) {
+      const name = String(it.name || '');
+      if (name.indexOf('ค่าไฟ') === 0) { u.electric += Number(it.amount) || 0; u.electricUnits += Number(it.qty) || 0; }
+      else if (name.indexOf('ค่าน้ำ') === 0) { u.water += Number(it.amount) || 0; u.waterUnits += Number(it.qty) || 0; }
+    });
+    out[i.roomId] = { tenancyId: i.tenancyId, utility: u };
+  });
+  return out;
+}
+
 /** ข้อมูลเริ่มต้นของหน้าแอดมิน */
 function apiAdminBootstrap(token) {
   requireSession_(token, 'admin');
   const settings = getSettings_();
+  const curMonth = today_().slice(0, 7);
   const r = fsMulti_([
     { list: COL.ROOMS },
     { where: [COL.TENANCIES, { status: 'active' }] },
@@ -21,8 +43,11 @@ function apiAdminBootstrap(token) {
     { where: [COL.INVOICES, { status: 'unpaid' }] },
     { where: [COL.INVOICES, { status: 'pending' }] },
     { list: COL.TENANTS },
+    { where: [COL.INVOICES, { month: curMonth }] },
+    { where: [COL.INVOICES, { month: prevMonth_(curMonth) }] },
   ]);
   const rooms = r[0], tenancies = r[1];
+  const lastBill = lastUtilityBills_(r[7].concat(r[8]));
   const nick = nickMap_(r[6]);
   const byId = {};
   tenancies.forEach(function (t) { byId[t.id] = t; });
@@ -48,6 +73,9 @@ function apiAdminBootstrap(token) {
     x.tenantNick = t ? t.tenantNick || nick[t.tenantId] || '' : '';
     x.moveIn = t ? t.moveIn : '';
     x.due = due[x.id] || null;
+    // ค่าไฟ/ค่าน้ำจากบิลล่าสุดของผู้เช่าปัจจุบัน (ห้องว่างไม่แสดง)
+    const b = lastBill[x.id];
+    x.utility = t && b && b.tenancyId === t.id ? b.utility : null;
   });
   rooms.sort(function (a, b) { return roomCmp_(a.number, b.number); });
   const pendingPayments = r[2].length;

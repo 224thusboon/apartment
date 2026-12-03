@@ -15,6 +15,7 @@
     return p[2] + ' ' + TH_M[p[1] - 1] + ' ' + String(p[0] + 543).slice(-2);
   };
   const thMonth = (ym) => { const p = ym.split('-').map(Number); return TH_M[p[1] - 1] + ' ' + (p[0] + 543); };
+  const thMonthShort = (ym) => { const p = ym.split('-').map(Number); return TH_M[p[1] - 1] + String(p[0] + 543).slice(-2); };
   const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
   const thisMonth = () => today().slice(0, 7);
   // ระยะเวลาที่อยู่: นับเดือนเต็มตามวันที่ย้ายเข้า เช่น 1 ปี 3 เดือน / 5 เดือน 12 วัน
@@ -894,6 +895,8 @@
             <div class="who">${r.tenantName ? withNick(r.tenantName, r.tenantNick) : '<span class="muted">—</span>'}</div>
             ${r.tenantName && r.moveIn ? `<div class="meta" style="font-size:12px">อยู่ ${stayLen(r.moveIn)}</div>` : ''}
             <div class="row spread"><span class="meta">${fmt(r.rent)} ฿/เดือน</span>${pill(r.status)}</div>
+            ${r.utility ? `<div class="util" title="บิล ${thMonth(r.utility.month)}: ไฟ ${fmt(r.utility.electricUnits)} หน่วย · น้ำ ${fmt(r.utility.waterUnits)} หน่วย">
+              <span class="u-e">${ic('bolt')}${fmt(r.utility.electric)}</span><span class="u-w">${ic('drop')}${fmt(r.utility.water)}</span><span class="u-m">${thMonthShort(r.utility.month)}</span></div>` : ''}
             ${tag ? `<div>${tag}</div>` : ''}
           </button>`;
         }).join('') || '<div class="muted">ไม่มีห้องในกลุ่มนี้</div>'}
