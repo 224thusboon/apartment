@@ -172,7 +172,10 @@
   .room-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .room .no { font-family: var(--head); font-weight: 600; font-size: 24px; line-height: 1; }
   .room .ic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
-  .room.vacant .ic { background: var(--bg); color: var(--muted); }
+  .room.vacant { background: color-mix(in srgb, var(--bad) 9%, var(--card)); border-color: color-mix(in srgb, var(--bad) 35%, var(--line)); }
+  .room.vacant::before { background: var(--bad); }
+  .room.vacant .no { color: var(--bad); }
+  .room.vacant .ic { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
   .room .who { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .room .meta { font-size: 13px; color: var(--muted); }
 
@@ -180,8 +183,8 @@
   .pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
   .s-paid, .s-approved, .s-done, .s-occupied, .s-active { color: var(--ok); }
   .s-pending, .s-in_progress, .s-reported, .s-maintenance { color: var(--warn); }
-  .s-unpaid, .s-rejected { color: var(--bad); }
-  .s-vacant, .s-ended, .s-cancelled { color: var(--muted); }
+  .s-unpaid, .s-rejected, .s-vacant { color: var(--bad); }
+  .s-ended, .s-cancelled { color: var(--muted); }
   details summary { cursor: pointer; padding: 2px 0; }
   .charges { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 160px; }
   .chip-charge { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; padding: 2px 4px 2px 10px;
