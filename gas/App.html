@@ -1040,7 +1040,8 @@
           <div class="grow">${thMonth(i.month)} · <strong>${fmt(i.total)} ฿</strong> <span class="muted">${esc(i.tenantName)}</span>
             <div class="muted" style="font-size:13px">ใบแจ้งหนี้ ${esc(i.number || '-')}${i.receiptNo ? ' → ใบเสร็จ ' + esc(i.receiptNo) : ''}</div></div>
           <div>${pill(i.status)} ${i.pdfFileId ? `<button type="button" class="small ghost" data-file="${esc(i.pdfFileId)}" data-title="ใบแจ้งหนี้ ${esc(i.number || i.month)}">ใบแจ้งหนี้</button>` : ''}
-            ${i.receiptPdfId ? `<button type="button" class="small ghost" data-file="${esc(i.receiptPdfId)}" data-receipt="${esc(i.id)}" data-orig="${Number(i.receiptOrigPrints) || 0}" data-title="ใบเสร็จ ${esc(i.receiptNo || '')}">ใบเสร็จ</button>` : ''}</div>
+            ${i.receiptPdfId ? `<button type="button" class="small ghost" data-file="${esc(i.receiptPdfId)}" data-receipt="${esc(i.id)}" data-orig="${Number(i.receiptOrigPrints) || 0}" data-title="ใบเสร็จ ${esc(i.receiptNo || '')}">ใบเสร็จ</button>` : ''}
+            ${i.status !== 'paid' ? `<button type="button" class="small ghost" data-cancelinv2="${esc(i.id)}" style="color:var(--bad);border-color:var(--bad)">ยกเลิก</button>` : ''}</div>
         </div>`).join('') : '<span class="muted">ยังไม่มี</span>'}</div>`;
 
     const refresh = () => { openRoom(roomId); if (state.tab === 'rooms') adminRooms(); };
@@ -1062,6 +1063,14 @@
       b.onclick = async () => {
         if (!(await ask('ลบรายการนี้?', { ok: 'ลบ', danger: true }))) return;
         busy(b, async () => { await api('apiDeleteCharge', b.dataset.delcharge2); toast('ลบแล้ว'); openRoom(roomId); });
+      };
+    });
+    $$('[data-cancelinv2]', body).forEach((b) => {
+      b.onclick = async () => {
+        const inv = d.invoices.find((x) => x.id === b.dataset.cancelinv2);
+        const reason = await askText(`ยกเลิกใบแจ้งหนี้ ${thMonth(inv.month)} เลขที่ ${inv.number || '-'} ห้อง ${inv.roomId}?\nเหตุผล (ไม่บังคับ):`, '');
+        if (reason === null) return;
+        busy(b, async () => { await api('apiCancelInvoice', inv.id, reason); toast('ยกเลิกแล้ว'); refresh(); });
       };
     });
     $$('[data-repair]', body).forEach((el) => {
